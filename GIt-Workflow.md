@@ -44,7 +44,7 @@ The job contains several steps, each performing a specific task. The steps are e
         python-version: "3.8"
 ```
 
-3. **Install dependencies**: This step installs the necessary Python dependencies for the project. It installs `pipenv`, `flake8`, and `pytest`. If there is a `requirements.txt` file in the project, it installs the dependencies listed in that file.
+3. **Install dependencies**: This step installs the necessary Python dependencies for the project. It installs `pipenv`, `flake8`, and `pytest`.
 
 ```yaml
     - name: Install dependencies
@@ -65,7 +65,7 @@ The job contains several steps, each performing a specific task. The steps are e
         flake8 . --count --exit-zero --max-complexity=10 --max-line-length=127 --statistics
 ```
 
-1. **Run tests**: This step runs the tests for the Python application using `pipenv`. It executes the tests and reports the results.
+5. **Run tests**: This step runs the tests for the Python application using `pipenv`. It executes the tests and reports the results.
 
 ```yaml
     - name: Run tests
@@ -74,6 +74,21 @@ The job contains several steps, each performing a specific task. The steps are e
 ```
 
 - `working-directory`: Specifies the working directory for the step, which is set to the GitHub workspace. It ensures that the commands are executed in the correct directory.
+
+6. **Build and Publish**: This step runs the tests for the Python application using `pipenv`. It executes the tests and reports the results.
+
+```yaml
+    - name: Build and Publish
+      if: ${{ github.event_name == 'push' }}
+      run: |
+        docker build -t oxygenos .
+        echo "${{ secrets.DOCKER_PASSWORD }}" | docker login --username "${{ secrets.DOCKER_USERNAME }}" --password-stdin
+        docker tag oxygenos "${{ secrets.DOCKER_USERNAME }}/oxygenos"
+        docker push "${{ secrets.DOCKER_USERNAME }}/oxygenos"
+```
+- `github.event_name `: We vierify here is the event is a push and not a pull request before we do the docker build and publish.
+- `secrets.DOCKER_USERNAME `: The username of the docker account we are using to build and push images on, the values are set in the secrets variables available in github so to not compromise security.
+- `secrets.DOCKER_PASSWORD `: This is the same thing but it is the password of the account.
 
 ### Conclusion
 
